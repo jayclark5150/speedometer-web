@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a0a0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Speedometer</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Speed screen -->
+    <section id="speed-screen" class="screen active">
+      <header class="topbar">
+        <div id="gps-status" class="gps-status" title="GPS accuracy">
+          <span class="gps-dot" id="gps-dot"></span>
+          <span id="gps-text">No signal</span>
+        </div>
+        <div class="mode-switch" id="mode-switch">
+          <button data-mode="drive" class="active">Drive</button>
+          <button data-mode="walk">Walk</button>
+          <button data-mode="bike">Bike</button>
+        </div>
+      </header>
+
+      <main class="speed-main">
+        <div class="speed-readout">
+          <div id="speed-value" class="speed-value">0</div>
+          <button id="unit-toggle" class="unit-toggle">mph</button>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-value" id="stat-distance">0.0</div>
+            <div class="stat-label" id="stat-distance-label">mi</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="stat-duration">0:00</div>
+            <div class="stat-label">time</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="stat-max">0</div>
+            <div class="stat-label">max</div>
+          </div>
+        </div>
+      </main>
+
+      <div id="map"></div>
+
+      <footer class="controls">
+        <button id="start-btn" class="btn btn-primary">Start Trip</button>
+        <button id="history-btn" class="btn btn-ghost">History</button>
+      </footer>
+
+      <div id="recording-badge" class="recording-badge hidden">● REC</div>
+    </section>
+
+    <!-- History screen -->
+    <section id="history-screen" class="screen">
+      <header class="topbar history-topbar">
+        <button id="history-back" class="btn btn-ghost">‹ Back</button>
+        <h2>Trip History</h2>
+        <button id="clear-history" class="btn btn-ghost danger">Clear</button>
+      </header>
+      <div id="history-list" class="history-list"></div>
+      <div id="history-empty" class="history-empty hidden">No saved trips yet.</div>
+    </section>
+
+    <!-- Permission / error banner -->
+    <div id="banner" class="banner hidden"></div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
