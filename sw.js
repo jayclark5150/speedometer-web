@@ -1,6 +1,6 @@
 /* Service worker — offline app shell for Speedometer.
  * Bump CACHE on every release so clients pick up new assets. */
-const CACHE = 'speedometer-v1.1.0';
+const CACHE = 'speedometer-v1.2.0';
 
 const APP_SHELL = [
   './',

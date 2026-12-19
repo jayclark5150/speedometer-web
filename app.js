@@ -3,7 +3,7 @@
 (() => {
   'use strict';
 
-  const VERSION = '1.1.0';
+  const VERSION = '1.2.0';
 
   // ---- Config per activity mode -------------------------------------------
   const MODES = {
@@ -351,6 +351,7 @@
             <button class="trip-delete" aria-label="Delete">✕</button>
           </div>
         </div>
+        <div class="trip-thumb">${tripThumbnail(trip)}</div>
         <div class="trip-stats">
           <div><div class="trip-stat-value">${toDist(trip.distance).toFixed(1)} ${distLabel()}</div><div class="trip-stat-label">distance</div></div>
           <div><div class="trip-stat-value">${formatDuration(trip.end - trip.start)}</div><div class="trip-stat-label">time</div></div>
@@ -361,6 +362,41 @@
       card.querySelector('.trip-export').addEventListener('click', () => exportTrip(trip));
       refs.historyList.appendChild(card);
     });
+  }
+
+  // ---- Route thumbnail (inline SVG) ----------------------------------------
+  // Draw the stored track as a small polyline. Keyless, offline, no network.
+  function tripThumbnail(trip, w = 320, h = 90, pad = 10) {
+    const pts = trip.points || [];
+    if (pts.length < 2) {
+      return `<svg class="thumb-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">
+        <circle cx="${w / 2}" cy="${h / 2}" r="4" fill="#34d399"/></svg>`;
+    }
+    // Project to a local planar frame: correct longitude for latitude.
+    const midLat = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+    const k = Math.cos(midLat * Math.PI / 180) || 1;
+    const xs = pts.map((p) => p[1] * k);
+    const ys = pts.map((p) => p[0]);
+    const minX = Math.min(...xs), maxX = Math.max(...xs);
+    const minY = Math.min(...ys), maxY = Math.max(...ys);
+    const spanX = (maxX - minX) || 1e-9;
+    const spanY = (maxY - minY) || 1e-9;
+    // Fit while preserving aspect ratio.
+    const scale = Math.min((w - 2 * pad) / spanX, (h - 2 * pad) / spanY);
+    const offX = (w - spanX * scale) / 2;
+    const offY = (h - spanY * scale) / 2;
+    const coords = pts.map((p) => {
+      const x = offX + (p[1] * k - minX) * scale;
+      const y = h - (offY + (p[0] - minY) * scale); // flip Y: north = up
+      return [Math.round(x * 10) / 10, Math.round(y * 10) / 10];
+    });
+    const d = coords.map((c, i) => (i ? 'L' : 'M') + c[0] + ' ' + c[1]).join(' ');
+    const start = coords[0], end = coords[coords.length - 1];
+    return `<svg class="thumb-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">
+      <path d="${d}" fill="none" stroke="#34d399" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="${start[0]}" cy="${start[1]}" r="4" fill="#9ca3af"/>
+      <circle cx="${end[0]}" cy="${end[1]}" r="4.5" fill="#34d399"/>
+    </svg>`;
   }
 
   // ---- GPX export ----------------------------------------------------------

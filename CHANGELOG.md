@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- **Route thumbnail** on each History card — the saved track is drawn as an inline SVG
+  polyline (start/end markers included). Keyless and works offline; no map image service.
+
 ## 1.1.0
 
 - **Average speed** stat added to the live display and to each saved trip card.

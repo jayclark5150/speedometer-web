@@ -214,6 +214,14 @@ html, body {
   color: var(--accent); background: var(--accent-dim);
   padding: 3px 9px; border-radius: 20px;
 }
+.trip-thumb {
+  background: var(--panel-2);
+  border-radius: 10px;
+  margin-bottom: 12px;
+  height: 90px;
+  overflow: hidden;
+}
+.thumb-svg { display: block; width: 100%; height: 100%; }
 .trip-stats { display: flex; gap: 22px; }
 .trip-stat-value { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .trip-stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }

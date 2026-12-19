@@ -2,7 +2,7 @@
   "name": "Speedometer",
   "short_name": "Speedometer",
   "description": "GPS speedometer and trip computer for the web.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "start_url": ".",
   "display": "standalone",
   "orientation": "portrait",

@@ -1,6 +1,6 @@
 # Speedometer (Web)
 
-**Version 1.1.0** · [Changelog](CHANGELOG.md)
+**Version 1.2.0** · [Changelog](CHANGELOG.md)
 
 A GPS-based speedometer and trip computer that runs entirely in the browser — a web port of
 [iOSSpeedometer](https://github.com/jayclark5150/iOSSpeedometer). No build step, no backend,
@@ -14,7 +14,8 @@ no accounts. It's a static site you can host for free on GitHub Pages.
 - **Automatic trip detection** — recording starts when you begin moving.
 - **Trip stats** — distance, elapsed time, average speed, and max speed.
 - **Live map + route** — your path drawn on an OpenStreetMap basemap (via Leaflet, no API key).
-- **Trip history** — completed trips saved locally in your browser (`localStorage`).
+- **Trip history** — completed trips saved locally in your browser (`localStorage`), each with
+  a mini route-map thumbnail.
 - **GPX export** — download any saved trip as a standard `.gpx` track (with timestamps) for
   Strava, Garmin Connect, Google Earth, etc.
 - **Offline support** — a service worker caches the app shell, so it loads without a
