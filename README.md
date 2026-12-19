@@ -1,5 +1,7 @@
 # Speedometer (Web)
 
+**Version 1.1.0** · [Changelog](CHANGELOG.md)
+
 A GPS-based speedometer and trip computer that runs entirely in the browser — a web port of
 [iOSSpeedometer](https://github.com/jayclark5150/iOSSpeedometer). No build step, no backend,
 no accounts. It's a static site you can host for free on GitHub Pages.
@@ -10,9 +12,13 @@ no accounts. It's a static site you can host for free on GitHub Pages.
 - **GPS accuracy indicator** — color-coded signal quality with the current ± error in meters.
 - **Activity modes** — Drive / Walk / Bike, each with its own auto-start threshold.
 - **Automatic trip detection** — recording starts when you begin moving.
-- **Trip stats** — distance, elapsed time, and max speed.
+- **Trip stats** — distance, elapsed time, average speed, and max speed.
 - **Live map + route** — your path drawn on an OpenStreetMap basemap (via Leaflet, no API key).
 - **Trip history** — completed trips saved locally in your browser (`localStorage`).
+- **GPX export** — download any saved trip as a standard `.gpx` track (with timestamps) for
+  Strava, Garmin Connect, Google Earth, etc.
+- **Offline support** — a service worker caches the app shell, so it loads without a
+  connection (live map tiles still need the network).
 - **Screen stays awake** while recording (Wake Lock API, where supported).
 - **Installable** as a PWA (Add to Home Screen).
 
@@ -55,8 +61,10 @@ On a phone you need real HTTPS — deploy to GitHub Pages (below) and open that 
 
 - `index.html` — markup and CDN includes
 - `styles.css` — dark UI styling
-- `app.js` — all logic (geolocation, map, trips, history, wake lock)
+- `app.js` — all logic (geolocation, map, trips, history, GPX export, wake lock)
+- `sw.js` — service worker for offline app-shell caching
 - `manifest.webmanifest`, `icon.svg` — PWA install metadata
+- `CHANGELOG.md` — version history
 
 ## Notes & limitations
 

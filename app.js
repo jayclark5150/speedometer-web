@@ -3,6 +3,8 @@
 (() => {
   'use strict';
 
+  const VERSION = '1.1.0';
+
   // ---- Config per activity mode -------------------------------------------
   const MODES = {
     drive: { label: 'Drive', autoStartSpeed: 2.0, minMoveAccuracy: 30 }, // m/s ~4.5mph
@@ -39,6 +41,7 @@
     statDistance: el('stat-distance'),
     statDistanceLabel: el('stat-distance-label'),
     statDuration: el('stat-duration'),
+    statAvg: el('stat-avg'),
     statMax: el('stat-max'),
     gpsDot: el('gps-dot'),
     gpsText: el('gps-text'),
@@ -91,10 +94,18 @@
     const t = state.trip;
     const dist = t ? t.distance : 0;
     const maxMs = t ? t.maxSpeed : 0;
+    const elapsedMs = t ? Date.now() - t.start : 0;
     refs.statDistance.textContent = toDist(dist).toFixed(1);
     refs.statDistanceLabel.textContent = distLabel();
     refs.statMax.textContent = Math.round(toSpeed(maxMs));
-    refs.statDuration.textContent = formatDuration(t ? Date.now() - t.start : 0);
+    refs.statAvg.textContent = Math.round(toSpeed(avgSpeedMs(dist, elapsedMs)));
+    refs.statDuration.textContent = formatDuration(elapsedMs);
+  }
+
+  // Average speed (m/s) over the whole trip = total distance / total elapsed time.
+  function avgSpeedMs(distanceM, elapsedMs) {
+    const sec = elapsedMs / 1000;
+    return sec > 0 ? distanceM / sec : 0;
   }
 
   function renderUnits() {
@@ -269,7 +280,7 @@
         distance: t.distance,
         maxSpeed: t.maxSpeed,
         mode: t.mode,
-        points: t.points.map((p) => [round(p.lat), round(p.lng)]),
+        points: t.points.map((p) => [round(p.lat), round(p.lng), p.t]),
       });
       showBanner('Trip saved to history.', false, 2500);
     }
@@ -335,16 +346,64 @@
         <div class="trip-card-top">
           <span class="trip-date">${dateStr}</span>
           <span class="trip-mode">${(trip.mode || 'drive')}</span>
-          <button class="trip-delete" aria-label="Delete">✕</button>
+          <div class="trip-actions">
+            <button class="trip-export" aria-label="Export GPX">↓ GPX</button>
+            <button class="trip-delete" aria-label="Delete">✕</button>
+          </div>
         </div>
         <div class="trip-stats">
           <div><div class="trip-stat-value">${toDist(trip.distance).toFixed(1)} ${distLabel()}</div><div class="trip-stat-label">distance</div></div>
           <div><div class="trip-stat-value">${formatDuration(trip.end - trip.start)}</div><div class="trip-stat-label">time</div></div>
+          <div><div class="trip-stat-value">${Math.round(toSpeed(avgSpeedMs(trip.distance, trip.end - trip.start)))} ${speedLabel()}</div><div class="trip-stat-label">avg</div></div>
           <div><div class="trip-stat-value">${Math.round(toSpeed(trip.maxSpeed))} ${speedLabel()}</div><div class="trip-stat-label">max</div></div>
         </div>`;
       card.querySelector('.trip-delete').addEventListener('click', () => deleteTrip(i));
+      card.querySelector('.trip-export').addEventListener('click', () => exportTrip(trip));
       refs.historyList.appendChild(card);
     });
+  }
+
+  // ---- GPX export ----------------------------------------------------------
+  function tripToGpx(trip) {
+    const esc = (s) => String(s).replace(/[<&>]/g, (c) => ({ '<': '&lt;', '&': '&amp;', '>': '&gt;' }[c]));
+    const name = 'Speedometer ' + (trip.mode || 'trip') + ' ' + new Date(trip.start).toISOString();
+    const pts = (trip.points || []).map((p) => {
+      const t = p[2] ? `<time>${new Date(p[2]).toISOString()}</time>` : '';
+      return `      <trkpt lat="${p[0]}" lon="${p[1]}">${t}</trkpt>`;
+    }).join('\n');
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Speedometer Web" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>${esc(name)}</name>
+    <time>${new Date(trip.start).toISOString()}</time>
+  </metadata>
+  <trk>
+    <name>${esc(name)}</name>
+    <type>${esc(trip.mode || 'trip')}</type>
+    <trkseg>
+${pts}
+    </trkseg>
+  </trk>
+</gpx>`;
+  }
+
+  function exportTrip(trip) {
+    if (!trip.points || trip.points.length === 0) {
+      showBanner('This trip has no route points to export.', true, 3000);
+      return;
+    }
+    const blob = new Blob([tripToGpx(trip)], { type: 'application/gpx+xml' });
+    const url = URL.createObjectURL(blob);
+    const d = new Date(trip.start);
+    const pad = (n) => String(n).padStart(2, '0');
+    const fname = `speedometer-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.gpx`;
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fname;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   // ---- Screen navigation ---------------------------------------------------
@@ -387,6 +446,16 @@
 
     startWatching();
     setTimeout(() => state.map && state.map.invalidateSize(), 200);
+    registerServiceWorker();
+    console.info(`Speedometer v${VERSION}`);
+  }
+
+  // ---- Offline support -----------------------------------------------------
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => { /* offline is best-effort */ });
+    });
   }
 
   if (document.readyState === 'loading') {

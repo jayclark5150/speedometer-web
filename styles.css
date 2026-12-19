@@ -120,7 +120,7 @@ html, body {
 .stats {
   display: flex;
   justify-content: center;
-  gap: 34px;
+  gap: 26px;
   margin-top: 16px;
 }
 .stat { text-align: center; }
@@ -217,6 +217,13 @@ html, body {
 .trip-stats { display: flex; gap: 22px; }
 .trip-stat-value { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .trip-stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+.trip-actions { display: flex; align-items: center; gap: 4px; }
+.trip-export {
+  background: var(--accent-dim); border: none; color: var(--accent);
+  font-size: 12px; font-weight: 700; letter-spacing: .5px;
+  padding: 5px 10px; border-radius: 20px; cursor: pointer;
+}
+.trip-export:active { opacity: .7; }
 .trip-delete {
   background: transparent; border: none; color: var(--muted);
   font-size: 18px; cursor: pointer; padding: 4px 8px;
