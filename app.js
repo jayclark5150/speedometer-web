@@ -133,8 +133,9 @@
       dragging: true,
     }).setView([0, 0], 2);
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '© OpenStreetMap © CARTO',
+    // Standard OSM tiles (free, no API key). Darkened via CSS filter on #map .leaflet-tile.
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors',
       maxZoom: 19,
     }).addTo(state.map);
 
